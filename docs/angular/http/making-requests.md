@@ -4,7 +4,7 @@ description: "Методы клиента HTTP соответствуют гла
 
 # HTTP-запросы {: #making-http-requests}
 
-:date: 30.09.2026
+:date: 01.01.2027
 
 У `HttpClient` есть методы под разные HTTP-глаголы: ими и загружают данные, и меняют состояние на сервере. Каждый метод возвращает [RxJS `Observable`](https://rxjs.dev/guide/observable). Подписка отправляет запрос, а когда сервер отвечает, `Observable` отдаёт результат.
 
@@ -243,7 +243,11 @@ http
   .subscribe((event) => {
     switch (event.type) {
       case HttpEventType.DownloadProgress:
-        console.log('Downloaded ' + event.loaded + ' out of ' + event.total + ' bytes');
+        if (event.total !== undefined) {
+          console.log('Downloaded ' + event.loaded + ' out of ' + event.total + ' bytes');
+        } else {
+          console.log('Downloaded ' + event.loaded + ' bytes');
+        }
         break;
       case HttpEventType.Response:
         console.log('Finished downloading!');
@@ -251,6 +255,8 @@ http
     }
   });
 ```
+
+`event.total` может быть `undefined`, когда размер тела ответа заранее неизвестен, например у сжатого ответа или ответа без заголовка `Content-Length`.
 
 !!! warning "Литерал для `observe`"
 
@@ -277,7 +283,7 @@ HTTP-запрос может сорваться тремя способами:
 -   Запрос не успел ответить, когда был задан таймаут.
 -   Сервер получил запрос, но не смог его обработать и вернул ответ с ошибкой.
 
-`HttpClient` собирает все такие ошибки в `HttpErrorResponse` и отдаёт их через канал ошибок `Observable`. У сетевых ошибок и таймаута код `status` равен `0`, а `error` — экземпляр [`ProgressEvent`](https://developer.mozilla.org/docs/Web/API/ProgressEvent). У ошибок сервера `status` — код, который вернул сервер, а `error` — тело ошибочного ответа. По ответу определяют причину и то, как её обработать.
+`HttpClient` собирает все такие ошибки в `HttpErrorResponse` и отдаёт их через канал ошибок `Observable`. У сетевых ошибок и таймаута код `status` равен `0`. При таймауте `error` — это `DOMException` с именем `TimeoutError`; при сетевой ошибке — ошибка, которую выбросил `fetch` (или [`ProgressEvent`](https://developer.mozilla.org/docs/Web/API/ProgressEvent), если используется `withXhr()`). У ошибок сервера `status` — код, который вернул сервер, а `error` — тело ошибочного ответа. По ответу определяют причину и то, как её обработать.
 
 В [библиотеке RxJS](https://rxjs.dev/) есть операторы, которые удобны для обработки ошибок.
 
@@ -686,6 +692,10 @@ http
 
     Подписка через пайп `async` или операцию `toSignal` снимается корректно.
 
+!!! warning ""
+
+    Когда уничтожается инжектор, который предоставляет `HttpClient` (с серверной частью fetch по умолчанию), например при отмене SSR-запроса или уничтожении дочернего `EnvironmentInjector`, Angular прерывает незавершённые запросы и не вызывает ни `complete`, ни `error`. Если ждать запрос через `firstValueFrom` или `lastValueFrom`, возвращённый `Promise` так и не завершится, и последующий блок `finally` не выполнится. Чтобы не утекали внешние ресурсы вроде блокировок или соединений, зарегистрируйте очистку через [`DestroyRef.onDestroy()`](https://angular.dev/api/core/DestroyRef#onDestroy) или поставьте в пайп [`takeUntilDestroyed()`](https://angular.dev/ecosystem/rxjs-interop/take-until-destroyed) до преобразования `Observable` в `Promise`.
+
 ## Практические приёмы {: #best-practices}
 
 `HttpClient` можно внедрить и вызывать прямо из компонента, но обычно доступ к данным выносят в переиспользуемые внедряемые сервисы. Например, `UserService` прячет запрос данных пользователя по идентификатору:
@@ -705,6 +715,8 @@ export class UserService {
 
 ```ts
 import {AsyncPipe} from '@angular/common';
+import {Component, input, inject, effect} from '@angular/core';
+import {Observable} from 'rxjs';
 
 @Component({
   imports: [AsyncPipe],
@@ -721,7 +733,7 @@ export class UserProfile {
 
   private userService = inject(UserService);
 
-  constructor(): void {
+  constructor() {
     effect(() => {
       this.user$ = this.userService.getUser(this.userId());
     });

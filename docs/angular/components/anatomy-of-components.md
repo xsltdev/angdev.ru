@@ -4,7 +4,7 @@ description: "Из чего состоит компонент: класс, ша�
 
 # Устройство компонента {: #anatomy-of-a-component}
 
-:date: 30.09.2026
+:date: 01.01.2027
 
 !!! tip ""
 
@@ -69,6 +69,7 @@ export class ProfilePhoto {}
 Чтобы использовать компонент, [директиву](../directives/overview.md) или [пайп](../templates/pipes.md), его нужно добавить в массив `imports` декоратора `@Component`:
 
 ```ts
+import {Component} from '@angular/core';
 import {ProfilePhoto} from './profile-photo';
 
 @Component({

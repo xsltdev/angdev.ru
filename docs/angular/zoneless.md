@@ -4,7 +4,7 @@ description: "Режим без ZoneJS ускоряет приложение, у
 
 # Angular без ZoneJS (zoneless) {: #angular-without-zonejs-zoneless}
 
-:date: 30.09.2026
+:date: 01.01.2027
 
 ## Зачем режим без ZoneJS? {: #why-use-zoneless}
 
@@ -60,7 +60,7 @@ Angular решает, когда запускать обнаружение из�
 
 Убедиться, что компонент пользуется перечисленными уведомлениями, можно стратегией [ChangeDetectionStrategy.OnPush](https://angular.dev/best-practices/skipping-subtrees#using-onpush).
 
-Стратегия обнаружения изменений `OnPush` не обязательна, но для компонентов приложения это рекомендуемый шаг к совместимости с режимом без ZoneJS. Компонентам библиотеки не всегда можно поставить `ChangeDetectionStrategy.OnPush`. Если библиотечный компонент служит хостом пользовательских компонентов, которые могут использовать `ChangeDetectionStrategy.Eager` или `Default`, ему нельзя брать `OnPush`: иначе дочерний компонент не обновится, когда он сам с `OnPush` не совместим и рассчитывает, что обнаружение изменений запустит ZoneJS. Компонент может оставаться на стратегии `Default`, если сообщает Angular, когда нужно обнаружение изменений: вызывает `markForCheck`, использует сигналы, `AsyncPipe` и так далее. Быть хостом пользовательского компонента — значит вызывать API вроде `ViewContainerRef.createComponent`, а не просто размещать часть шаблона этого компонента (проекцию содержимого или вход со ссылкой на шаблон).
+Стратегия обнаружения изменений `OnPush` не обязательна, но для компонентов приложения это рекомендуемый шаг к совместимости с режимом без ZoneJS. Компонентам библиотеки не всегда можно поставить `ChangeDetectionStrategy.OnPush`. Если библиотечный компонент служит хостом пользовательских компонентов, которые могут использовать `ChangeDetectionStrategy.Eager`, ему нельзя брать `OnPush`: иначе дочерний компонент не обновится, когда он сам с `OnPush` не совместим и рассчитывает, что обнаружение изменений запустит ZoneJS. Компонент может оставаться на стратегии `Eager`, если сообщает Angular, когда нужно обнаружение изменений: вызывает `markForCheck`, использует сигналы, `AsyncPipe` и так далее. Быть хостом пользовательского компонента — значит вызывать API вроде `ViewContainerRef.createComponent`, а не просто размещать часть шаблона этого компонента (проекцию содержимого или вход со ссылкой на шаблон).
 
 ### Удаление `NgZone.onMicrotaskEmpty`, `NgZone.onUnstable`, `NgZone.isStable` и `NgZone.onStable` {: #remove-ngzoneonmicrotaskempty-ngzoneonunstable-ngzoneisstable-or-ngzoneonstable}
 
@@ -118,9 +118,9 @@ readonly myObservableState = someObservable.pipe(pendingUntilEvent());
 
 ### Режим без ZoneJS в `TestBed` {: #using-zoneless-in-testbed}
 
-По умолчанию `TestBed` обнаруживает изменения через Zone, если `zone.js` загружен в `polyfills`.
+По умолчанию `TestBed` обнаруживает изменения без ZoneJS, даже если `zone.js` загружен в `polyfills`.
 
-Если `zone.js` нет, `TestBed` по умолчанию работает без ZoneJS. Чтобы включить этот режим принудительно, пока `zone.js` загружен, добавьте `provideZonelessChangeDetection()`:
+Чтобы в тесте использовать обнаружение изменений через Zone, добавьте `provideZoneChangeDetection()` в провайдеры `TestBed`. Добавлять `provideZonelessChangeDetection()` необязательно:
 
 ```ts
 TestBed.configureTestingModule({
@@ -135,9 +135,17 @@ await fixture.whenStable();
 
 Чтобы тесты вели себя как продакшен-код, по возможности не вызывайте `fixture.detectChanges()`. Вызов заставляет обнаружение изменений идти даже тогда, когда Angular его не планировал. Тест должен проверить, что уведомления действительно есть, и оставить Angular решать, когда синхронизировать состояние, а не форсировать это в тесте.
 
-В уже написанных тестах `fixture.detectChanges()` встречается часто, и переписывать их на `await fixture.whenStable()` обычно не окупается. `TestBed` всё равно потребует, чтобы компонент фикстуры был совместим с `OnPush`, и выбросит `ExpressionChangedAfterItHasBeenCheckedError`, если значения шаблона изменились без уведомления (то есть `fixture.componentInstance.someValue = 'newValue';`). Если компонент работает в продакшене, исправьте его: храните состояние в сигналах или вызывайте `ChangeDetectorRef.markForCheck()`. Если компонент лишь обёртка для теста и в приложении не используется, достаточно `fixture.changeDetectorRef.markForCheck()`.
+В уже написанных тестах `fixture.detectChanges()` встречается часто, и переписывать их на `await fixture.whenStable()` обычно не окупается. `TestBed` всё равно потребует, чтобы компонент фикстуры был совместим с `OnPush`, и выбросит `ExpressionChangedAfterItHasBeenCheckedError`, если значения шаблона изменились без уведомления (то есть `fixture.componentInstance.someValue = 'newValue';`). Если компонент работает в продакшене, исправьте его: храните состояние в сигналах или вызывайте `ChangeDetectorRef.markForCheck()`. Если компонент лишь обёртка для теста и в приложении не используется, для него допустима стратегия `ChangeDetectionStrategy.Eager` и вызов `fixture.changeDetectorRef.markForCheck()`.
+
+!!! warning ""
+
+    `fixture.changeDetectorRef` принадлежит представлению хоста фикстуры, поэтому его `markForCheck()` не обновляет шаблон компонента с `OnPush`. Компонентам приложения в тестах он обычно не нужен. Если тест без него не обходится, компонент, как правило, ещё не полностью реактивен или [не совместим с режимом без ZoneJS](#requirements-for-zoneless-compatibility).
 
 ### Проверка в режиме отладки, что обновления замечены {: #debug-mode-check-to-ensure-updates-are-detected}
+
+!!! warning ""
+
+    `provideCheckNoChangesConfig` находится в [предварительной версии для разработчиков](https://angular.dev/reference/releases#developer-preview).
 
 Ещё один инструмент Angular проверяет, что приложение меняет состояние способом, совместимым с режимом без ZoneJS. Вызов `provideCheckNoChangesConfig({exhaustive: true, interval: <milliseconds>})` периодически проверяет, что ни одна привязка не обновилась без уведомления. Если привязка изменилась так, что обнаружение изменений без ZoneJS её бы не обновило, Angular выбрасывает `ExpressionChangedAfterItHasBeenCheckedError`.
 

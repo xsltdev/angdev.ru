@@ -4,7 +4,7 @@ description: "Откладываемые представления уменьш
 
 # Отложенная загрузка через `@defer` {: #deferred-loading-with-defer}
 
-:date: 30.09.2026
+:date: 01.01.2027
 
 Откладываемые представления, они же блоки `@defer`, уменьшают начальный размер пакета приложения: загрузка кода, без которого страница может отрисоваться сразу, откладывается. Часто это ускоряет первую загрузку и улучшает Core Web Vitals (CWV), в первую очередь Largest Contentful Paint (LCP) и Time to First Byte (TTFB).
 
@@ -174,8 +174,9 @@ _Транзитивные_ зависимости компонентов, дир
 ```ts
 @Service()
 class CustomIdleService implements IdleService {
-  requestOnIdle(callback: (deadline?: IdleDeadline) => void, options?: IdleRequestOptions) {
+  requestOnIdle(callback: (deadline?: IdleDeadline) => void, options?: IdleRequestOptions): number {
     // Custom idle scheduling logic can be implemented here.
+    return requestIdleCallback(callback, options);
   }
 
   cancelOnIdle(id: number) {
@@ -217,12 +218,14 @@ bootstrapApplication(App, {
 <div #greeting>Hello!</div>
 
 <!-- With options and a trigger -->
-@defer (on viewport({trigger: greeting, rootMargin: '100px', threshold: 0.5})) {
+@defer (
+  on viewport({trigger: greeting, rootMargin: '100px', scrollMargin: '50px', threshold: 0.5})
+) {
   <greetings-cmp />
 }
 
 <!-- With options and an implied trigger -->
-@defer (on viewport({rootMargin: '100px', threshold: 0.5})) {
+@defer (on viewport({rootMargin: '100px', scrollMargin: '50px', threshold: 0.5})) {
   <greetings-cmp />
 } @placeholder {
   <div>Implied trigger</div>
@@ -402,6 +405,7 @@ export {OtherComponent} from './other.component';
 _parent.component.ts_
 
 ```ts
+import {Component} from '@angular/core';
 import {HeavyComponent} from './index'; // pulls in OtherComponent too
 
 @Component({

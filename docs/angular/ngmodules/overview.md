@@ -4,7 +4,7 @@ description: "Модуль собирает компоненты, директи
 
 # NgModules {: #ngmodules}
 
-:date: 30.09.2026
+:date: 01.01.2027
 
 !!! warning ""
 
@@ -189,8 +189,10 @@ export class UserProfile {
 
 ```ts
 import {platformBrowser} from '@angular/platform-browser';
+import {NgModule} from '@angular/core';
 
 @NgModule({
+  declarations: [MyApplication],
   bootstrap: [MyApplication],
 })
 export class MyApplicationModule {}
@@ -198,7 +200,7 @@ export class MyApplicationModule {}
 platformBrowser().bootstrapModule(MyApplicationModule);
 ```
 
-Компоненты из `bootstrap` автоматически входят в объявления NgModule.
+Компоненты из `bootstrap` нужно также объявить в `declarations` этого NgModule.
 
 Когда приложение запускают из NgModule, собранные `providers` этого модуля и все `providers` из его `imports` загружаются сразу и доступны для инъекции во всём приложении.
 

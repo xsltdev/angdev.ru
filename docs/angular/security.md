@@ -4,7 +4,7 @@ description: "Встроенная защита снижает риск типи
 
 # Безопасность {: #security}
 
-:date: 30.09.2026
+:date: 01.01.2027
 
 Здесь — встроенная защита Angular от типичных уязвимостей и атак на веб-приложения, в том числе от межсайтового скриптинга.
 Безопасность на уровне приложения, например аутентификация и авторизация, сюда не входит.
@@ -15,7 +15,13 @@ description: "Встроенная защита снижает риск типи
 
 !!! info "Сообщения об уязвимостях"
 
-    Angular входит в [программу вознаграждений Google за уязвимости в открытом ПО](https://bughunters.google.com/about/rules/6521337925468160/google-open-source-software-vulnerability-reward-program-rules). Об уязвимостях в Angular сообщайте на [https://bughunters.google.com](https://bughunters.google.com/report).
+    Об уязвимости в Angular сообщайте через GitHub Private Vulnerability Reporting в соответствующем репозитории, чтобы исправления и уведомления можно было согласовать до публичного раскрытия. Публичные issues и пулл-реквесты для уязвимостей не открывайте.
+
+    -   Фреймворк Angular (`angular/angular`): [сообщить об уязвимости](https://github.com/angular/angular/security/advisories/new) ([политика безопасности](https://github.com/angular/angular/blob/main/SECURITY.md))
+    -   Angular CLI и `@angular/ssr` (`angular/angular-cli`): [сообщить об уязвимости](https://github.com/angular/angular-cli/security/advisories/new) ([политика безопасности](https://github.com/angular/angular-cli/blob/main/SECURITY.md))
+    -   Angular Material, CDK и Aria (`angular/components`): [сообщить об уязвимости](https://github.com/angular/components/security/advisories/new) ([политика безопасности](https://github.com/angular/components/blob/main/SECURITY.md))
+
+    [Программа вознаграждений Google за уязвимости в открытом ПО](https://bughunters.google.com/about/rules/open-source/google-open-source-software-vulnerability-reward-program-rules) сейчас приостановлена для уязвимостей продуктов, но сообщения об уязвимостях цепочки поставок по-прежнему принимают [здесь](https://bughunters.google.com/report).
 
     Как Google разбирает вопросы безопасности, описано в [философии безопасности Google](https://www.google.com/about/appsecurity).
 
@@ -300,7 +306,11 @@ bootstrapApplication(AppComponent, {
 
 !!! info ""
 
-    Если нужно [встроить критический CSS](https://angular.dev/tools/cli/build#critical-css-inlining) приложения, токен `CSP_NONCE` не подойдёт. Берите параметр `security.autoCsp` в [конфигурации рабочего пространства](https://angular.dev/reference/configs/workspace-config#extra-build-and-test-options) или атрибут `ngCspNonce` на корневом элементе приложения.
+    Если нужно [встроить критический CSS](https://angular.dev/tools/cli/build#critical-css-inlining) приложения, токен `CSP_NONCE` не подойдёт. Вместо него поставьте атрибут `ngCspNonce` на корневой элемент приложения (один и тот же nonce в `style-src` и `script-src`) или смотрите раздел [Статический хостинг без nonce на каждый ответ](#static-hosting-without-per-response-nonces), если nonce на каждый запрос генерировать нельзя (`security.autoCsp` хеширует только встроенные скрипты, стили не покрывает).
+
+!!! info ""
+
+    Если используете серверный рендеринг, ставьте атрибут `ngCspNonce` на корневой элемент приложения и не полагайтесь на токен `CSP_NONCE`. Токен действует только на элементы, которые Angular создаёт во время выполнения, а не на скрипты, которые Angular CLI добавляет в HTML при сборке, например скрипт [повтора событий](hydration.md#capturing-and-replaying-events). Чтобы nonce был уникален для каждого запроса, поставьте в `ngCspNonce` заполнитель, а сервер или граничный слой пусть подставляет в каждый ответ nonce из заголовка CSP.
 
 Если nonce в проекте генерировать нельзя, встроенные стили разрешают, добавив `'unsafe-inline'` в секцию `style-src` заголовка CSP.
 
@@ -473,7 +483,7 @@ HTML, собранный на сервере, уязвим к внедрению
 
 `HttpClient` поддерживает [распространённый механизм](https://en.wikipedia.org/wiki/Cross-site_request_forgery#Cookie-to-header_token) против атак XSRF. При HTTP-запросе перехватчик читает токен из куки, по умолчанию `XSRF-TOKEN`, и ставит его в HTTP-заголовок `X-XSRF-TOKEN`. Куку может прочитать только код вашего домена, поэтому сервер уверен, что запрос пришёл от клиентского приложения, а не от злоумышленника.
 
-По умолчанию перехватчик отправляет этот заголовок со всеми мутирующими запросами (например, `POST`) на относительные URL и URL того же источника, но не с запросами `GET` и `HEAD`.
+По умолчанию перехватчик отправляет этот заголовок со всеми мутирующими запросами (например, `POST`) на относительные URL и URL того же источника, но не с запросами `GET`, `HEAD` и `QUERY`.
 
 !!! tip "Почему не защищать запросы GET?"
 
@@ -553,7 +563,7 @@ Angular строго проверяет заголовки `Host`, `Forwarded`, 
 
 ### Разрешённые хосты {: #configuring-allowed-hosts}
 
-Чтобы разрешить конкретные имена хостов, их добавляют в белый список. Это важно, чтобы приложение в развёртывании работало и корректно, и безопасно. В шаблонах допустимы подстановки, чтобы гибко сопоставлять имена хостов.
+Чтобы разрешить конкретные имена хостов, их добавляют в белый список. Это важно, чтобы приложение в развёртывании работало и корректно, и безопасно. В шаблонах допустимы подстановки и необязательные порты, чтобы гибко сопоставлять хосты.
 
 Параметр `allowedHosts` задают в `angular.json`:
 
@@ -599,6 +609,16 @@ const nodeAppEngine = new AngularNodeAppEngine({
 ```bash
 export NG_ALLOWED_HOSTS="example.com,*.trusted-example.com"
 ```
+
+#### Ограничение портов {: #restricting-ports}
+
+Если в записи `allowedHosts` порт не указан, запросы к этому хосту разрешены на любом порту. Чтобы ограничить запросы конкретными портами, к записи добавляют `:port`:
+
+-   `example.com:443` — разрешает `example.com` только на порту `443` (включая запросы по умолчанию `https://example.com`).
+-   `*.example.com:8443` — разрешает любой поддомен `example.com` только на порту `8443`.
+-   `[::1]:4200` — разрешает адрес обратной петли IPv6 только на порту `4200`.
+-   `localhost:*` — разрешает `localhost` на любом порту.
+-   `*:8443` — разрешает любой хост на порту `8443`.
 
 !!! warning ""
 

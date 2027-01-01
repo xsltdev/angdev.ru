@@ -4,7 +4,7 @@ description: "По данным маршрута компоненты реаги
 
 # Чтение состояния маршрута {: #read-route-state}
 
-:date: 30.09.2026
+:date: 01.01.2027
 
 Angular Router позволяет читать данные, связанные с маршрутом, и строить компоненты, которые реагируют на контекст.
 
@@ -13,7 +13,7 @@ Angular Router позволяет читать данные, связанные 
 `ActivatedRoute` — сервис из `@angular/router`. В нём собраны все данные текущего маршрута.
 
 ```ts
-import {Component} from '@angular/core';
+import {Component, inject} from '@angular/core';
 import {ActivatedRoute} from '@angular/router';
 
 @Component({
@@ -32,11 +32,11 @@ export class Product {
 
 | Свойство      | Подробности                                                                                                                |
 | :------------ | :------------------------------------------------------------------------------------------------------------------------- |
-| `url`         | `Observable` путей маршрута: массив строк, по одной на каждую часть пути.                                                 |
+| `url`         | `Observable` путей маршрута: массив объектов `UrlSegment`, по одному на каждую часть пути.                                 |
 | `data`        | `Observable` с объектом `data`, заданным для маршрута. Сюда же попадают значения, которые разрешил охранник `resolve`.    |
 | `params`      | `Observable` обязательных и необязательных параметров именно этого маршрута.                                              |
 | `queryParams` | `Observable` параметров запроса, доступных всем маршрутам.                                                                |
-| `resources`   | Необязательная запись экземпляров `Resource`, объявленных на маршруте (когда включён `withRouterResources`).              |
+| `resources`   | Необязательная запись экземпляров `Resource` только для чтения, объявленных на маршруте или унаследованных им (нужен `withRouterResources()`). |
 
 Полный список того, что можно прочитать у маршрута, — в [документации API `ActivatedRoute`](https://angular.dev/api/router/ActivatedRoute).
 
@@ -49,11 +49,12 @@ export class Product {
 Пример чтения снимка маршрута:
 
 ```ts
-import {ActivatedRoute, ActivatedRouteSnapshot} from '@angular/router';
+import {Component, inject} from '@angular/core';
+import {ActivatedRoute} from '@angular/router';
 
 @Component(/* ... */)
 export class UserProfile {
-  readonly userId: string;
+  readonly userId: string | null;
   private route = inject(ActivatedRoute);
 
   constructor() {
@@ -65,7 +66,7 @@ export class UserProfile {
     // Access multiple route elements
     const snapshot = this.route.snapshot;
     console.log({
-      url: snapshot.url, // https://www.angular.dev
+      url: snapshot.url, // Array of UrlSegments matched by this route
       // Route parameters object: {id: '123'}
       params: snapshot.params,
       // Query parameters object: {role: 'admin', status: 'active'}
@@ -144,6 +145,7 @@ router.navigate(['/products'], {
 Ниже `ProductList` обновляет параметры запроса, от которых зависит показ списка товаров:
 
 ```ts
+import {Component, inject} from '@angular/core';
 import {ActivatedRoute, Router} from '@angular/router';
 
 @Component({
@@ -263,9 +265,7 @@ export class AwesomeProducts {
 <a routerLink="/user/bob" [routerLinkActive]="['class1', 'class2']">Bob</a>
 ```
 
-Значение `routerLinkActive` одновременно становится значением `ariaCurrentWhenActive`. Так активную кнопку узнают и пользователи, которые не различают смену оформления.
-
-Другое значение для aria задают явно директивой `ariaCurrentWhenActive`.
+Один только `routerLinkActive` не выставляет `aria-current`. Задайте вход `ariaCurrentWhenActive`, как в примере выше, чтобы активную ссылку узнавали и пользователи, которые не различают смену оформления.
 
 ### Стратегия сопоставления маршрута {: #route-matching-strategy}
 

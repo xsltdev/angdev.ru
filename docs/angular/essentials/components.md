@@ -4,7 +4,7 @@ description: "Основной строительный блок приложе�
 
 # Компоненты {: #components}
 
-:date: 30.09.2026
+:date: 01.01.2027
 
 Основной строительный блок приложений Angular.
 
@@ -116,7 +116,8 @@ flowchart TD
 _user-profile.ts_
 
 ```ts
-import {ProfilePhoto} from 'profile-photo.ts';
+import {Component} from '@angular/core';
+import {ProfilePhoto} from './profile-photo';
 
 @Component({
   selector: 'user-profile',

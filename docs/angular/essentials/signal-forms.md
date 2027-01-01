@@ -4,7 +4,7 @@ description: "Сигнальные формы хранят состояние в
 
 # Формы с сигналами {: #forms-with-signals}
 
-:date: 30.09.2026
+:date: 01.01.2027
 
 Сигнальные формы хранят состояние в сигналах Angular и сами синхронизируют модель данных с интерфейсом.
 
@@ -202,7 +202,7 @@ console.log(loginModel().email); // 'alice@wonderland.com'
 
 #### Числа {: #numbers}
 
-Числовые поля сами переводят строку в число и обратно:
+Числовые поля сами переводят строку в число и обратно. Очистка поля ставит значение `null`, поэтому для типа поля берите `number | null`:
 
 ```html
 <!-- Number - automatically converts to number type -->
@@ -211,7 +211,7 @@ console.log(loginModel().email); // 'alice@wonderland.com'
 
 #### Дата и время {: #date-and-time}
 
-Поля даты хранят значение строкой `YYYY-MM-DD`, поля времени — в формате `HH:mm`:
+Когда значение поля — строка, поля даты используют формат `YYYY-MM-DD`, поля времени — формат `HH:mm`:
 
 ```html
 <!-- Date and time - stores as ISO format strings -->
@@ -219,11 +219,7 @@ console.log(loginModel().email); // 'alice@wonderland.com'
 <input type="time" [formField]="form.eventTime" />
 ```
 
-Чтобы превратить строку даты в объект `Date`, передайте значение поля в `Date()`:
-
-```ts
-const dateObject = new Date(form.eventDate().value());
-```
+Чтобы работать с объектами `Date`, для типа поля берите `Date | null`. Тогда поля даты и времени читают и записывают объекты `Date` напрямую, а очистка поля ставит значение `null`.
 
 #### Многострочный текст {: #multiline-text}
 

@@ -4,7 +4,7 @@ description: "Как зарегистрировать зависимость: а
 
 # Определение провайдеров зависимостей {: #defining-dependency-providers}
 
-:date: 30.09.2026
+:date: 01.01.2027
 
 Angular даёт два способа сделать сервисы доступными для инъекции:
 
@@ -49,7 +49,7 @@ export const CONFIG_TOKEN = new InjectionToken<Config>('app.config');
 _/app/config.token.ts_
 
 ```ts
-import {InjectionToken} from '@angular/core';
+import {InjectionToken, Component, inject} from '@angular/core';
 
 export interface AppConfig {
   apiUrl: string;
@@ -91,7 +91,7 @@ import {InjectionToken, inject} from '@angular/core';
 import {APP_CONFIG} from './config.token';
 
 // Logger function type
-export type LoggerFn = (level: string, message: string) => void;
+export type LoggerFn = (level: 'log' | 'warn' | 'error', message: string) => void;
 
 // Global logger function with dependencies
 export const LOGGER_FN = new InjectionToken<LoggerFn>('logger.function', {
@@ -99,7 +99,7 @@ export const LOGGER_FN = new InjectionToken<LoggerFn>('logger.function', {
   factory: () => {
     const config = inject(APP_CONFIG);
 
-    return (level: string, message: string) => {
+    return (level: 'log' | 'warn' | 'error', message: string) => {
       if (config.features.logging !== false) {
         console[level](`[${new Date().toISOString()}] ${message}`);
       }
@@ -197,7 +197,7 @@ import {Injectable, Component, inject} from '@angular/core';
 
 @Injectable({providedIn: 'root'})
 export class DataStore {
-  private data: ListItem[] = [];
+  private data: string[] = [];
 }
 
 // This component gets its own instance
@@ -570,7 +570,7 @@ class ApiClient {
 }
 
 // Factory function that configures based on user tier
-import {inject} from '@angular/core';
+import {inject, Component} from '@angular/core';
 import {HttpClient} from '@angular/common/http';
 const apiClientFactory = () => {
   const http = inject(HttpClient);
@@ -822,6 +822,7 @@ _/libs/http-client/src/provider.ts_
 
 ```ts
 import {Provider, InjectionToken, inject} from '@angular/core';
+import {bootstrapApplication} from '@angular/platform-browser';
 
 // Feature flags for optional functionality
 export enum HttpFeatures {

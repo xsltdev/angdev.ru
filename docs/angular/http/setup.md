@@ -4,7 +4,7 @@ description: "Начиная с версии 21 клиент HTTP доступе
 
 # Настройка `HttpClient` {: #setting-up-httpclient}
 
-:date: 30.09.2026
+:date: 01.01.2027
 
 Начиная с Angular v21 сервис `HttpClient` доступен для инъекции по умолчанию.
 
@@ -82,6 +82,10 @@ export const appConfig: ApplicationConfig = {
 
 ### `withJsonpSupport()` {: #withjsonpsupport}
 
+!!! danger "JSONP устарел"
+
+    `withJsonpSupport`, `HttpClientJsonpModule` и метод `.jsonp()` у `HttpClient` устарели: JSONP может привести к уязвимостям межсайтового скриптинга (XSS). Вместо этого используйте обычные HTTP-запросы с [CORS](https://developer.mozilla.org/docs/Web/HTTP/CORS).
+
 `withJsonpSupport` включает метод `.jsonp()` у `HttpClient`: GET-запрос по [соглашению JSONP](https://en.wikipedia.org/wiki/JSONP) для загрузки данных с другого домена.
 
 !!! tip ""
@@ -105,9 +109,13 @@ export const appConfig: ApplicationConfig = {
 | **NgModule**                            | Эквивалент `provideHttpClient()`                     |
 | --------------------------------------- | ---------------------------------------------------- |
 | `HttpClientModule`                      | `provideHttpClient(withInterceptorsFromDi(), withXhr())` |
-| `HttpClientJsonpModule`                 | `withJsonpSupport()`                                 |
+| `HttpClientJsonpModule` (устарел)       | `withJsonpSupport()` (устарел)                       |
 | `HttpClientXsrfModule.withOptions(...)` | `withXsrfConfiguration(...)`                         |
 | `HttpClientXsrfModule.disable()`        | `withNoXsrfProtection()`                             |
+
+!!! info ""
+
+    `HttpClientModule` и `HttpClientXsrfModule` тоже устарели. Вместо них берите `provideHttpClient` с соответствующими возможностями.
 
 !!! warning "Осторожно с `HttpClientModule` в нескольких инжекторах"
 

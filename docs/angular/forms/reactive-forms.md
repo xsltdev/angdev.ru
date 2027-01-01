@@ -4,7 +4,7 @@ description: "Реактивные формы задают модель для �
 
 # Реактивные формы {: #reactive-forms}
 
-:date: 30.09.2026
+:date: 01.01.2027
 
 Реактивные формы задают подход от модели: так обрабатывают поля, значения которых меняются со временем.
 В этом руководстве — как создать и обновить базовый элемент управления, собрать несколько элементов в группу, проверить значения и сделать динамическую форму, в которую элементы добавляют и удаляют во время работы.
@@ -852,7 +852,7 @@ export class ProfileEditorComponent {
 
 ### Генерация элементов управления {: #generate-form-controls}
 
-У сервиса `FormBuilder` три метода: `control()`, `group()` и `array()`. Это фабрики: в классе компонента они создают элементы управления, группы и массивы формы. Метод `group` создаёт элементы `profileForm`.
+У сервиса `FormBuilder` четыре метода: `control()`, `group()`, `record()` и `array()`. Это фабрики: в классе компонента они создают элементы управления, группы, записи и массивы формы. Метод `group` создаёт элементы `profileForm`.
 
 _profile-editor.component.ts (form builder)_
 
@@ -1520,7 +1520,7 @@ export class ProfileEditorComponent {
 
 ### Массив формы в шаблоне {: #display-the-form-array-in-the-template}
 
-Чтобы привязать aliases из модели формы, добавьте их в шаблон. По аналогии со входом `formGroupName` директивы `FormGroupNameDirective`, `formArrayName` связывает экземпляр массива с шаблоном через `FormArrayNameDirective`.
+Чтобы привязать aliases из модели формы, добавьте их в шаблон. По аналогии со входом `formGroupName` у `FormGroupName`, `formArrayName` связывает экземпляр массива с шаблоном через `FormArrayName`.
 
 Добавьте следующий HTML шаблона после `
 `, закрывающего элемент `formGroupName`.
@@ -1573,10 +1573,11 @@ export class ProfileEditor {
 
 ```ts
 import {Component} from '@angular/core';
-import {FormArray, FormControl} from '@angular/forms';
+import {FormArray, FormControl, ReactiveFormsModule} from '@angular/forms';
 
 @Component({
   selector: 'form-array-example',
+  imports: [ReactiveFormsModule],
   template: `
     <form [formArray]="form">
       @for (control of form.controls; track $index) {
@@ -1682,7 +1683,7 @@ control.events
 **До**
 
 ```ts
-import {combineLatest} from 'rxjs/operators';
+import {combineLatest} from 'rxjs';
 
 combineLatest([control.valueChanges, control.statusChanges]).subscribe(([value, status]) => {
   /* ... */

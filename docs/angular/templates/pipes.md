@@ -4,7 +4,7 @@ description: "Пайпы декларативно преобразуют дан�
 
 # Пайпы {: #pipes}
 
-:date: 30.09.2026
+:date: 01.01.2027
 
 ## Обзор {: #overview}
 
@@ -347,7 +347,7 @@ export class FormatterService {
 _formatter.service.ts_
 
 ```ts
-import {Service} from '@angular/core';
+import {inject, Service} from '@angular/core';
 import {KebabCasePipe} from './kebab-case.pipe';
 
 @Service()
@@ -387,7 +387,7 @@ export class PriceService {
 ```
 
 ```ts
-import {Service} from '@angular/core';
+import {inject, Service} from '@angular/core';
 import {DecimalPipe} from '@angular/common';
 
 @Service()
