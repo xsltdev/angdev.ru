@@ -4,7 +4,7 @@ description: "Модульные тесты проверяют, что прил�
 
 # Модульное тестирование {: #unit-testing}
 
-:date: 30.09.2026
+:date: 01.01.2027
 
 Тесты проверяют, что приложение Angular работает так, как ожидается. Модульные тесты рано ловят ошибки, держат качество кода и позволяют безопасно рефакторить.
 
@@ -29,12 +29,11 @@ ng test
 Вывод в консоли выглядит так:
 
 ```shell
- ✓ src/app/app.spec.ts (3)
-   ✓ AppComponent should create the app
-   ✓ AppComponent should have as title 'my-app'
-   ✓ AppComponent should render title
+ ✓ src/app/app.spec.ts (2)
+   ✓ App should create the app
+   ✓ App should render title
  Test Files  1 passed (1)
-      Tests  3 passed (3)
+      Tests  2 passed (2)
    Start at  18:18:01
    Duration  2.46s (transform 615ms, setup 2ms, collect 2.21s, tests 5ms)
 ```
@@ -102,7 +101,7 @@ export default testProviders;
 
     Своя конфигурация открывает дополнительные параметры, но команда Angular не поддерживает содержимое этого файла и сторонние плагины. CLI также перезаписывает отдельные свойства (`test.projects`, `test.include`), чтобы интеграция оставалась корректной.
 
-Файл конфигурации Vitest (например, `vitest-base.config.ts`) создают и указывают в `angular.json`:
+Файл конфигурации Vitest (например, `vitest-base.config.mts`) создают и указывают в `angular.json`:
 
 ```json
 {
@@ -112,7 +111,7 @@ export default testProviders;
         "test": {
           "builder": "@angular/build:unit-test",
           "options": {
-            "runnerConfig": "vitest-base.config.ts"
+            "runnerConfig": "vitest-base.config.mts"
           }
         }
       }
@@ -127,7 +126,7 @@ export default testProviders;
 ng generate config vitest
 ```
 
-Команда создаёт `vitest-base.config.ts`, который дальше настраивают под себя.
+Команда создаёт `vitest-base.config.mts`, который дальше настраивают под себя.
 
 !!! tip ""
 

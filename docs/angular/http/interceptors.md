@@ -4,7 +4,7 @@ description: "Клиент HTTP поддерживает промежуточн�
 
 # Перехватчики {: #interceptors}
 
-:date: 30.09.2026
+:date: 01.01.2027
 
 `HttpClient` поддерживает разновидность промежуточного слоя — _перехватчики_.
 
@@ -225,9 +225,9 @@ export function authRedirectInterceptor(
 
 ## Типы ответа {: #working-with-response-types}
 
-Когда `HttpClient` работает через серверную часть fetch, у ответа есть свойство `type`: как браузер обработал ответ с учётом политики CORS и режима запроса. Свойство совпадает со спецификацией Fetch API и помогает разбирать проблемы CORS и доступность ответа.
+Когда `HttpClient` работает через серверную часть fetch, у ответа есть свойство `responseType`: как браузер обработал ответ с учётом политики CORS и режима запроса. Свойство совпадает со спецификацией Fetch API и помогает разбирать проблемы CORS и доступность ответа.
 
-У свойства `type` ответа бывают такие значения:
+У свойства `responseType` ответа бывают такие значения:
 
 -   `'basic'` — ответ того же источника, все заголовки доступны
 -   `'cors'` — кросс-доменный ответ с корректно настроенными заголовками CORS
@@ -243,7 +243,7 @@ export function responseTypeInterceptor(
   next: HttpHandlerFn,
 ): Observable<HttpEvent<unknown>> {
   return next(req).pipe(
-    map((event) => {
+    tap((event) => {
       if (event.type === HttpEventType.Response) {
         // Handle different response types appropriately
         switch (event.responseType) {

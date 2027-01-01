@@ -4,7 +4,7 @@ description: "Декларативные ссылки ведут по маршр
 
 # Переход к маршрутам {: #navigate-to-routes}
 
-:date: 30.09.2026
+:date: 01.01.2027
 
 Директива `RouterLink` — декларативный способ навигации в Angular. Через неё обычные якорные элементы (`<a>`) встраиваются в систему маршрутизации.
 
@@ -14,6 +14,7 @@ description: "Декларативные ссылки ведут по маршр
 
 ```ts
 import {RouterLink} from '@angular/router';
+import {Component} from '@angular/core';
 
 @Component({
   template: `
@@ -88,6 +89,7 @@ export class App {}
 
 ```ts
 import {Router} from '@angular/router';
+import {Component, inject} from '@angular/core';
 
 @Component({
   selector: 'app-dashboard',
@@ -120,6 +122,7 @@ export class AppDashboard {
 
 ```ts
 import {Router, ActivatedRoute} from '@angular/router';
+import {Component, inject} from '@angular/core';
 
 @Component({
   selector: 'app-user-detail',
@@ -255,6 +258,23 @@ export class ProductList {
   // Create a UrlTree to display in the address bar
   displayUrl: UrlTree = this.router.createUrlTree(['/products', 'widget']);
 }
+```
+
+## Управление прокруткой через RouterLink {: #controlling-scrolling-with-routerlink}
+
+Когда включена прокрутка в памяти через `withInMemoryScrolling({scrollPositionRestoration: 'enabled'})` (или `'top'`), маршрутизатор после клика по ссылке прокручивает страницу наверх, даже если ссылка меняет только параметр запроса. У директивы `RouterLink` есть вход `scroll`, которым отдельная ссылка может от этого отказаться:
+
+```html
+<!-- Switches tabs without scrolling back to the top of the page -->
+<a routerLink="/products/42" [queryParams]="{tab: 'reviews'}" scroll="manual">Reviews</a>
+```
+
+При `scroll="manual"` маршрутизатор для этого перехода не прокручивает. Значение по умолчанию, `'after-transition'`, прокручивает по настройке прокрутки маршрутизатора.
+
+Та же возможность есть у программной навигации:
+
+```ts
+router.navigateByUrl('/products/42?tab=reviews', {scroll: 'manual'});
 ```
 
 ## Что дальше {: #next-steps}

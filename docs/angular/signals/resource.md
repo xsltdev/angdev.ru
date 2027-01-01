@@ -4,7 +4,7 @@ description: "Ресурс встраивает асинхронные данн�
 
 # Асинхронная реактивность через ресурсы {: #async-reactivity-with-resources}
 
-:date: 30.09.2026
+:date: 01.01.2027
 
 Все API сигналов синхронны: `signal`, `computed`, `input` и остальные. Приложению часто нужны данные, которые появляются асинхронно. `Resource` встраивает такие данные в код на сигналах и оставляет синхронный доступ к результату.
 
@@ -71,6 +71,8 @@ const firstName = computed(() => {
 
 `loader` — для разовой асинхронной операции, например запроса к HTTP-эндпоинту.
 
+В этом примере `userUpdates` имитирует внешний источник, например соединение WebSocket или SSE.
+
 ```ts
 const userUpdates = signal({value: 'Alice'});
 
@@ -78,7 +80,7 @@ const userResource = resource({
   stream: () => userUpdates,
 });
 
-// Later, when new data arrives:
+// Simulate a new value arriving from the external data source:
 userUpdates.set({value: 'Bob'});
 ```
 
@@ -96,7 +98,7 @@ const userResource = resource({
   loader: ({params, abortSignal}): Promise<User> => {
     // fetch cancels any outstanding HTTP requests when the given `AbortSignal`
     // indicates that the request has been aborted.
-    return fetch(`users/${params.id}`, {signal: abortSignal});
+    return fetch(`users/${params.id}`, {signal: abortSignal}).then((res) => res.json());
   },
 });
 ```
@@ -126,7 +128,7 @@ userResource.reload();
 
 | Свойство | Описание |
 | --- | --- |
-| `value` | Последнее значение ресурса или `undefined`, если значение ещё не получено. |
+| `value` | Последнее значение ресурса или значение по умолчанию (`undefined`, если не задан `defaultValue`), если значение ещё не получено. Чтение `value()` выбрасывает исключение, когда статус равен `'error'`. |
 | `hasValue` | Есть ли у ресурса значение. |
 | `error` | Последняя ошибка загрузчика ресурса или `undefined`, если ошибки не было. |
 | `isLoading` | Выполняется ли загрузчик ресурса сейчас. |
@@ -137,7 +139,7 @@ userResource.reload();
 | Статус | `value()` | Описание |
 | --- | --- | --- |
 | `'idle'` | `undefined` | У ресурса нет корректного запроса, загрузчик не запускался. |
-| `'error'` | `undefined` | Загрузчик столкнулся с ошибкой. |
+| `'error'` | Выбрасывает ошибку | Загрузчик столкнулся с ошибкой. |
 | `'loading'` | `undefined` | Загрузчик работает, потому что изменилось значение `params`. |
 | `'reloading'` | Предыдущее значение | Загрузчик работает, потому что вызван метод `reload` ресурса. |
 | `'resolved'` | Полученное значение | Загрузчик завершился. |
@@ -239,10 +241,22 @@ const userSnapshot = userResource.snapshot;
 
 ### Сборка ресурсов из снимков {: #composing-resources-with-snapshots}
 
+!!! warning ""
+
+    `resourceFromSnapshots` — [экспериментальная](https://angular.dev/reference/releases#experimental) возможность. Её уже можно пробовать, но до стабильной версии поведение может измениться.
+
 Новые ресурсы собирают из снимков функцией `resourceFromSnapshots`. Так поведение ресурса меняют через сигнальные API, например `computed` и `linkedSignal`.
 
 ```ts
-import {linkedSignal, resourceFromSnapshots, Resource, ResourceSnapshot} from '@angular/core';
+import {
+  Component,
+  input,
+  linkedSignal,
+  resourceFromSnapshots,
+  Resource,
+  ResourceSnapshot,
+} from '@angular/core';
+import {httpResource} from '@angular/common/http';
 
 function withPreviousValue<T>(input: Resource<T>): Resource<T> {
   const derived = linkedSignal<ResourceSnapshot<T>, ResourceSnapshot<T>>({
@@ -262,9 +276,7 @@ function withPreviousValue<T>(input: Resource<T>): Resource<T> {
   return resourceFromSnapshots(derived);
 }
 
-@Component({
-  /*... */
-})
+@Component({/*... */})
 export class AwesomeProfile {
   userId = input.required<number>();
   user = withPreviousValue(httpResource(() => `/user/${this.userId()}`));

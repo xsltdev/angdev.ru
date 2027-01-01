@@ -4,7 +4,7 @@ description: "Маршруты задают основу навигации вн
 
 # Определение маршрутов {: #define-routes}
 
-:date: 30.09.2026
+:date: 01.01.2027
 
 Маршруты задают основу навигации внутри приложения Angular.
 
@@ -121,7 +121,7 @@ import {SocialMediaFeed} from './social-media-feed';
 
 const routes: Routes = [
   {path: 'user/:id/:social-media', component: SocialMediaFeed},
-  {path: 'user/:id/', component: UserProfile},
+  {path: 'user/:id', component: UserProfile},
 ];
 ```
 
@@ -136,6 +136,7 @@ const routes: Routes = [
 Частый пример — компонент страницы «не найдено».
 
 ```ts
+import {Routes} from '@angular/router';
 import {Home} from './home/home';
 import {UserProfile} from './user-profile';
 import {NotFound} from './not-found';
@@ -182,6 +183,7 @@ const routes: Routes = [
 Маршрут может перенаправлять на другой маршрут и не отрисовывать компонент:
 
 ```ts
+import {Routes} from '@angular/router';
 import {Blog} from './home/blog';
 
 const routes: Routes = [
@@ -227,7 +229,8 @@ const routes: Routes = [
 ```ts
 const titleResolver: ResolveFn<string> = (route) => route.queryParams['id'];
 const routes: Routes = [
-  ...{
+  // ...
+  {
     path: 'products',
     component: Products,
     title: titleResolver,
@@ -251,11 +254,13 @@ import {TitleStrategy, RouterStateSnapshot} from '@angular/router';
 @Injectable()
 export class AppTitleStrategy extends TitleStrategy {
   private readonly title = inject(Title);
+  // Read once: getTitle() returns the prefixed title after the first update
+  private readonly defaultTitle = this.title.getTitle();
 
   updateTitle(snapshot: RouterStateSnapshot): void {
     // PageTitle is equal to the "Title" of a route if it's set
-    // If its not set it will use the "title" given in index.html
-    const pageTitle = this.buildTitle(snapshot) || this.title.getTitle();
+    // If it's not set, it uses the "title" given in index.html
+    const pageTitle = this.buildTitle(snapshot) || this.defaultTitle;
     this.title.setTitle(`MyAwesomeApp - ${pageTitle}`);
   }
 }
@@ -337,6 +342,26 @@ const routes: Routes = [
 
 -   [Загрузка данных через ресурсы](https://angular.dev/guide/routing/data-fetching-with-resources): реактивная загрузка через API сигналов `Resource`.
 -   [Резолверы данных маршрута](https://angular.dev/guide/routing/data-resolvers): загрузка данных до активации маршрута функциями-резолверами.
+
+### Компоненты запасного показа при ошибке {: #error-fallback-components}
+
+На маршруте можно указать `errorComponent`: он отрисует отдельный запасной компонент, если компонент маршрута выбросит ошибку при инициализации или отрисовке:
+
+```ts
+import {Routes} from '@angular/router';
+import {ProductDetails} from './product-details';
+import {ProductErrorFallback} from './product-error-fallback';
+
+export const routes: Routes = [
+  {
+    path: 'product/:id',
+    component: ProductDetails,
+    errorComponent: ProductErrorFallback,
+  },
+];
+```
+
+`errorComponent` начинает действовать только после того, как в `provideRouter` добавили `withErrorBoundaries()`. Подробнее о настройке запасного показа при ошибке — в [руководстве по границам ошибок](https://angular.dev/guide/routing/error-boundaries).
 
 ## Вложенные маршруты {: #nested-routes}
 

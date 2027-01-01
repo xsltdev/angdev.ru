@@ -4,7 +4,7 @@ description: "Быстрый старт с Angular: песочница в бра
 
 # Установка {: #installation}
 
-:date: 30.09.2026
+:date: 01.01.2027
 
 Быстрый старт с Angular: песочница в браузере или локальный проект в терминале.
 
@@ -70,6 +70,34 @@ description: "Быстрый старт с Angular: песочница в бра
 ```shell
 ng new <project-name>
 ```
+
+Если Angular CLI не хочется ставить глобально, предыдущий шаг можно пропустить и создать проект менеджером пакетов. Он сам вызывает `ng new` и поддерживает все его параметры:
+
+=== "npm"
+
+    ```shell
+    npm init @angular@latest <project-name>
+    ```
+
+=== "pnpm"
+
+    ```shell
+    pnpm create @angular <project-name>
+    ```
+
+=== "yarn"
+
+    ```shell
+    yarn create @angular <project-name>
+    ```
+
+=== "bun"
+
+    ```shell
+    bun create @angular <project-name>
+    ```
+
+Angular CLI ставится локальной зависимостью нового проекта, поэтому его команды по-прежнему можно вызывать из каталога проекта через менеджер пакетов, например `npx ng generate component`.
 
 CLI предложит варианты настройки. Стрелками и Enter выбирают нужные пункты.
 

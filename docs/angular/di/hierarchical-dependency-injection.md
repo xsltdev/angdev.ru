@@ -4,7 +4,7 @@ description: "Иерархическая инъекция зависимосте
 
 # Иерархические инжекторы {: #hierarchical-injectors}
 
-:date: 30.09.2026
+:date: 01.01.2027
 
 В этом руководстве подробно разобрана иерархическая система инъекции зависимостей Angular: правила разрешения, модификаторы и продвинутые схемы.
 
@@ -77,7 +77,7 @@ bootstrapApplication(App, appConfig);
 
 Метод `bootstrapApplication()` создаёт дочерний инжектор платформенного инжектора. Его настраивает экземпляр `ApplicationConfig`. Это корневой `EnvironmentInjector`.
 
-Метод `platformBrowserDynamic()` создаёт инжектор, настроенный модулем `PlatformModule`. В нём зависимости, специфичные для платформы. Так несколько приложений делят одну платформенную конфигурацию. Например, в браузере одна адресная строка, сколько бы приложений ни было запущено. Дополнительные платформенные провайдеры задают на уровне платформы: в функцию `platformBrowser()` передают `extraProviders`.
+Метод `bootstrapApplication()` также создаёт платформенный инжектор или переиспользует уже существующий. В нём зависимости, специфичные для платформы. Так несколько приложений делят одну платформенную конфигурацию. Например, в браузере одна адресная строка, сколько бы приложений ни было запущено. Дополнительные платформенные провайдеры задают на уровне платформы: в функцию `platformBrowser()` передают `extraProviders`.
 
 Следующий родитель в иерархии — `NullInjector()`, вершина дерева. Если поиск дошёл до сервиса в `NullInjector()`, будет ошибка, если не указан `@Optional()`. Дерево заканчивается на `NullInjector()`: без `@Optional()` он возвращает ошибку, с `@Optional()` — `null`. Подробнее об `@Optional()` — в [разделе `@Optional()`](#optional) этого руководства.
 
@@ -85,7 +85,7 @@ bootstrapApplication(App, appConfig);
 
 ```mermaid
 stateDiagram-v2
-    elementInjector: EnvironmentInjector<br>(configured by Angular)<br>has special things like DomSanitizer => providedIn 'platform'
+    elementInjector: EnvironmentInjector<br>(configured by Angular)<br>has special things like PlatformLocation => providedIn 'platform'
     rootInjector: root EnvironmentInjector<br>(configured by AppConfig)<br>has things for your app => bootstrapApplication(..., AppConfig)
     nullInjector: NullInjector<br>always throws an error unless<br>you use @Optional()
 
@@ -157,7 +157,7 @@ export class TestComponent
 
 ## Модификаторы разрешения {: #resolution-modifiers}
 
-Поведение разрешения меняют флаги `optional`, `self`, `skipSelf` и `host`. Каждый импортируют из `@angular/core` и передают в конфигурацию [`inject`](https://angular.dev/api/core/inject) в момент инъекции сервиса.
+Поведение разрешения меняют флаги `optional`, `self`, `skipSelf` и `host`. Каждый передают параметром в [`inject`](https://angular.dev/api/core/inject) в момент инъекции сервиса, например `inject(FlowerService, {self: true})`.
 
 ### Виды модификаторов {: #types-of-modifiers}
 
@@ -665,7 +665,7 @@ Emoji from AnimalService: 🐶
 
 Эти четыре привязки показывают разницу между `providers` и `viewProviders`. Собака <code>🐶</code> объявлена внутри `<#VIEW>` компонента `Child` и не видна спроецированному содержимому. Спроецированное содержимое видит кита <code>🐳</code>.
 
-Спроецированный `<app-inspector>` всё ещё видит <code>🐳</code> из `viewProviders` компонента `App`. Для DI в Angular важно **место объявления** компонента. `<app-inspector>` живёт в шаблоне `App` — внутри `<#VIEW>` компонента `App`, — поэтому `viewProviders` компонента `App` ему доступны. Проекция в `Child` отрезает доступ к `viewProviders` компонента `Child` (<code>🐶</code>), но провайдеры `App` (<code>🐳</code>) по дереву по-прежнему достижимы.
+Спроецированный `<app-inspector>` всё ещё видит <code>🐳</code> — это `AnimalService`, предоставленный в корне. Для DI в Angular важно **место объявления** компонента. `<app-inspector>` живёт в шаблоне `App`, внутри `<#VIEW>` компонента `App`, поэтому поиск не проходит через `<#VIEW>` компонента `Child`. Проекция в `Child` отрезает доступ к `viewProviders` компонента `Child` (<code>🐶</code>), но корневой `AnimalService` (<code>🐳</code>) по дереву по-прежнему достижим.
 
 В следующем фрагменте вывода `Inspector` — настоящий дочерний компонент `Child`. `Inspector` находится внутри `<#VIEW>`, поэтому при запросе `AnimalService` он видит собаку <code>🐶</code>.
 
@@ -703,7 +703,7 @@ Emoji from AnimalService: 🐶
 </app-root>
 ```
 
-Спроецированный `<app-inspector>` получает <code>🐳</code>, потому что <code>🐶</code> принадлежит представлению `Child`, и спроецированное содержимое до него не дотягивается. <code>🐳</code> доступен, потому что `<app-inspector>` объявлен в шаблоне `App` и всё ещё может подняться к `viewProviders` компонента `App`.
+Спроецированный `<app-inspector>` получает <code>🐳</code>, потому что <code>🐶</code> принадлежит представлению `Child`, и спроецированное содержимое до него не дотягивается. <code>🐳</code> доступен, потому что `<app-inspector>` объявлен в шаблоне `App` и всё ещё может подняться к корневому `AnimalService`.
 
 `<app-inspector>`, который лежит прямо в шаблоне `Child` (не спроецирован), получает <code>🐶</code>: он внутри `<#VIEW>`, границы пересекать не нужно.
 
@@ -951,7 +951,7 @@ export class VillainsList {}
 -   Декларацию можно менять, не затрагивая декларацию в другом компоненте
 -   Изменения своей декларации можно сохранить или отменить
 
-Допустим, у `HeroTaxReturn` есть логика, которая ведёт изменения и откатывает их. Для одной налоговой декларации героя это простая задача. В реальном мире, с богатой моделью данных декларации, учёт изменений сложнее. Эту работу можно отдать вспомогательному сервису, как в примере.
+Допустим, у `HeroTaxReturnEditor` есть логика, которая ведёт изменения и откатывает их. Для одной налоговой декларации героя это простая задача. В реальном мире, с богатой моделью данных декларации, учёт изменений сложнее. Эту работу можно отдать вспомогательному сервису, как в примере.
 
 `HeroTaxReturnService` кэширует одну декларацию `HeroTaxReturn`, следит за её изменениями и умеет сохранить или восстановить её. Он также делегирует общему для приложения синглтону `HeroService`, который получает через инъекцию.
 
@@ -987,10 +987,10 @@ export class HeroTaxReturnService {
 }
 ```
 
-Вот `HeroTaxReturn`, который пользуется `HeroTaxReturnService`.
+Вот `HeroTaxReturnEditor`, который пользуется `HeroTaxReturnService`.
 
 ```ts
-import {Component, input, output} from '@angular/core';
+import {Component, effect, inject, input, output} from '@angular/core';
 import {HeroTaxReturn} from './hero';
 import {HeroTaxReturnService} from './hero-tax-return.service';
 
@@ -1000,24 +1000,20 @@ import {HeroTaxReturnService} from './hero-tax-return.service';
   styleUrls: ['./hero-tax-return.css'],
   providers: [HeroTaxReturnService],
 })
-export class HeroTaxReturn {
+export class HeroTaxReturnEditor {
   message = '';
 
   close = output<void>();
 
-  get taxReturn(): HeroTaxReturn {
-    return this.heroTaxReturnService.taxReturn;
-  }
-
   taxReturn = input.required<HeroTaxReturn>();
+
+  private heroTaxReturnService = inject(HeroTaxReturnService);
 
   constructor() {
     effect(() => {
       this.heroTaxReturnService.taxReturn = this.taxReturn();
     });
   }
-
-  private heroTaxReturnService = inject(HeroTaxReturnService);
 
   onCanceled() {
     this.flashMessage('Canceled');
@@ -1040,17 +1036,17 @@ export class HeroTaxReturn {
 }
 ```
 
-Декларация _tax-return-to-edit_ приходит через свойство `input`, реализованное геттером и сеттером. Сеттер инициализирует собственный экземпляр `HeroTaxReturnService` этого компонента входящей декларацией. Геттер всегда возвращает то, что сервис считает текущим состоянием героя. Компонент также просит сервис сохранить и восстановить эту декларацию.
+Декларация _tax-return-to-edit_ приходит через сигнальный вход `taxReturn`. `effect` инициализирует собственный экземпляр `HeroTaxReturnService` этого компонента входящей декларацией, когда вход меняется. Геттер сервиса всегда возвращает то, что сервис считает текущим состоянием героя. Компонент также просит сервис сохранить и восстановить эту декларацию.
 
 Так не получится, если сервис — синглтон на всё приложение. Все компоненты делили бы один экземпляр сервиса, и каждый затирал бы декларацию другого героя.
 
-Чтобы этого не было, инжектор уровня компонента `HeroTaxReturn` настраивают так, чтобы он предоставлял сервис. Для этого в метаданных компонента указывают свойство `providers`.
+Чтобы этого не было, инжектор уровня компонента `HeroTaxReturnEditor` настраивают так, чтобы он предоставлял сервис. Для этого в метаданных компонента указывают свойство `providers`.
 
 ```ts
 providers: [HeroTaxReturnService];
 ```
 
-У `HeroTaxReturn` свой провайдер `HeroTaxReturnService`. У каждого _экземпляра_ компонента свой инжектор. Сервис на уровне компонента даёт _каждому_ экземпляру компонента собственный экземпляр сервиса. Тогда ни одна декларация не будет затёрта.
+У `HeroTaxReturnEditor` свой провайдер `HeroTaxReturnService`. У каждого _экземпляра_ компонента свой инжектор. Сервис на уровне компонента даёт _каждому_ экземпляру компонента собственный экземпляр сервиса. Тогда ни одна декларация не будет затёрта.
 
 !!! tip ""
 

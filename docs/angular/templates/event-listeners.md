@@ -4,7 +4,7 @@ description: "Обработчик события на элементе шабл
 
 # Добавление обработчиков событий {: #adding-event-listeners}
 
-:date: 30.09.2026
+:date: 01.01.2027
 
 Angular позволяет задать обработчик события на элементе шаблона: имя события указывают в круглых скобках вместе с выражением, которое выполняется при каждом срабатывании события.
 
@@ -99,7 +99,7 @@ Angular также позволяет указать [значения Code дл
 
 ```html
 <!-- Matches alt and left shift -->
-<input type="text" (keydown.code.alt.shiftleft)="updateField($event)" />
+<input type="text" (keydown.code.alt.shift.shiftleft)="updateField($event)" />
 ```
 
 Так проще одинаково обрабатывать события клавиатуры в разных операционных системах. Например, при клавише Alt на устройствах macOS свойство `key` сообщает клавишу по символу, уже изменённому клавишей Alt. Сочетание вроде Alt + S даёт значение `key`, равное `'ß'`. Свойство `code` при этом соответствует нажатой физической или виртуальной кнопке, а не полученному символу.
@@ -168,15 +168,15 @@ export class DebounceEventPlugin extends EventManagerPlugin {
   override addEventListener(element: HTMLElement, eventName: string, handler: Function) {
     // Parse the event: e.g., "click.debounce.500"
     // event: "click", delay: 500
-    const [event, method, delay = 300] = eventName.split('.');
+    const [event, , delay = '300'] = eventName.split('.');
 
-    let timeoutId: number;
+    let timeoutId: ReturnType<typeof setTimeout>;
 
-    const listener = (event: Event) => {
+    const listener = (e: Event) => {
       clearTimeout(timeoutId);
       timeoutId = setTimeout(() => {
-        handler(event);
-      }, delay);
+        handler(e);
+      }, Number(delay));
     };
 
     element.addEventListener(event, listener);
@@ -193,8 +193,7 @@ export class DebounceEventPlugin extends EventManagerPlugin {
 Зарегистрируйте свой плагин через токен `EVENT_MANAGER_PLUGINS` в провайдерах приложения:
 
 ```ts
-import {bootstrapApplication} from '@angular/platform-browser';
-import {EVENT_MANAGER_PLUGINS} from '@angular/platform-browser';
+import {bootstrapApplication, EVENT_MANAGER_PLUGINS} from '@angular/platform-browser';
 import {App} from './app';
 import {DebounceEventPlugin} from './debounce-event-plugin';
 

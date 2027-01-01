@@ -4,7 +4,7 @@ description: "В каком порядке компонент создаётся
 
 # Жизненный цикл компонента {: #component-lifecycle}
 
-:date: 30.09.2026
+:date: 01.01.2027
 
 !!! tip ""
 
@@ -158,7 +158,7 @@ export class UserProfile {
 
 Метод `ngAfterContentInit` выполняется один раз после инициализации всех потомков, вложенных в компонент (его _содержимого_).
 
-Этим хуком читают результаты [запросов содержимого](https://angular.dev/guide/components/queries#content-queries). Инициализированное состояние запросов доступно, но любая смена состояния в этом методе приводит к [ExpressionChangedAfterItHasBeenCheckedError](https://angular.dev/errors/NG0100).
+Этим хуком читают результаты [запросов содержимого](https://angular.dev/guide/components/queries#content-queries). Инициализированное состояние запросов доступно, но не меняйте состояние, которое не является сигналом и которое шаблон предка уже отрисовал. Иначе может возникнуть [ExpressionChangedAfterItHasBeenCheckedError](https://angular.dev/errors/NG0100).
 
 ### ngAfterContentChecked {: #ngaftercontentchecked}
 
@@ -166,13 +166,13 @@ export class UserProfile {
 
 Метод вызывается очень часто и может заметно замедлить страницу. Не объявляйте этот хук, пока нет другого выхода.
 
-Обновлённое состояние [запросов содержимого](https://angular.dev/guide/components/queries#content-queries) здесь доступно, но любая смена состояния в этом методе приводит к [ExpressionChangedAfterItHasBeenCheckedError](https://angular.dev/errors/NG0100).
+Обновлённое состояние [запросов содержимого](https://angular.dev/guide/components/queries#content-queries) здесь доступно, но не меняйте состояние, которое не является сигналом и которое шаблон предка уже отрисовал. Иначе может возникнуть [ExpressionChangedAfterItHasBeenCheckedError](https://angular.dev/errors/NG0100).
 
 ### ngAfterViewInit {: #ngafterviewinit}
 
 Метод `ngAfterViewInit` выполняется один раз после инициализации всех потомков в шаблоне компонента (его _представления_).
 
-Этим хуком читают результаты [запросов представления](https://angular.dev/guide/components/queries#view-queries). Инициализированное состояние запросов доступно, но любая смена состояния в этом методе приводит к [ExpressionChangedAfterItHasBeenCheckedError](https://angular.dev/errors/NG0100).
+Этим хуком читают результаты [запросов представления](https://angular.dev/guide/components/queries#view-queries). Инициализированное состояние запросов доступно, но не меняйте состояние, которое не является сигналом и которое шаблон уже отрисовал. Иначе может возникнуть [ExpressionChangedAfterItHasBeenCheckedError](https://angular.dev/errors/NG0100).
 
 ### ngAfterViewChecked {: #ngafterviewchecked}
 
@@ -180,7 +180,7 @@ export class UserProfile {
 
 Метод вызывается очень часто и может заметно замедлить страницу. Не объявляйте этот хук, пока нет другого выхода.
 
-Обновлённое состояние [запросов представления](https://angular.dev/guide/components/queries#view-queries) здесь доступно, но любая смена состояния в этом методе приводит к [ExpressionChangedAfterItHasBeenCheckedError](https://angular.dev/errors/NG0100).
+Обновлённое состояние [запросов представления](https://angular.dev/guide/components/queries#view-queries) здесь доступно, но не меняйте состояние, которое не является сигналом и которое шаблон уже отрисовал. Иначе может возникнуть [ExpressionChangedAfterItHasBeenCheckedError](https://angular.dev/errors/NG0100).
 
 ### afterEveryRender и afterNextRender {: #aftereveryrender-and-afternextrender}
 
@@ -199,7 +199,7 @@ export class UserProfile {
 У `afterEveryRender` и `afterNextRender` работу можно разбить на фазы. Фаза задаёт порядок операций с DOM: операции _записи_ ставят перед операциями _чтения_, чтобы не устраивать [лишние пересчёты макета](https://web.dev/avoid-large-complex-layouts-and-layout-thrashing). Чтобы передать данные между фазами, функция фазы может вернуть значение, которое прочитает следующая фаза.
 
 ```ts
-import {Component, ElementRef, afterNextRender} from '@angular/core';
+import {Component, ElementRef, afterNextRender, inject} from '@angular/core';
 
 @Component(/* ... */)
 export class UserProfile {
